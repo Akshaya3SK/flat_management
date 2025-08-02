@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar styles */
+        .sidebar {
+            width: 16.66%;
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+            height: 100%;
+            position: fixed;
+            top: 0;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            display: block;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar a:hover {
+            background-color: #555;
+        }
+
+        /* Content area styles */
+        .content {
+            margin-left: 16.66%;
+            padding: 20px;
+            width: 83.33%;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            background-color: #333;
+            color: white;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        input[type="text"], input[type="number"], button {
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        #message {
+            margin-top: 10px;
+            color: green;
+        }
+
+        #error-message {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>Worker Dashboard</h2>
+    <a href="#" onclick="showContent('view-workers')">View Worker Details</a>
+    <a href="#" onclick="showContent('request-leave')">Request Leave</a>
+    <a href="#" onclick="showContent('display-request')">Pending Work</a>
+</div>
+
+<!-- Content Area -->
+<div class="content" id="content-area">
+    <h2>Welcome to the Worker Dashboard</h2>
+    <p>Select an option from the left to see more details.</p>
+
+    <!-- Worker Details Section -->
+    <div id="view-workers" style="display: none;">
+        <h2>Worker Details</h2>
+        <table>
+            <tr>
+                <th>Worker ID</th>
+                <th>Name</th>
+                <th>Contact Number</th>
+                <th>Role</th>
+                <th>Shift Timing</th>
+            </tr>
+            {% if workers %}
+                {% for worker in workers %}
+                <tr>
+                    <td>{{ worker.workerid }}</td>
+                    <td>{{ worker.name }}</td>
+                    <td>{{ worker.contactnumber }}</td>
+                    <td>{{ worker.workertype }}</td>
+                    <td>{{ worker.shifttiming }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="5">No worker details available.</td>
+                </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    <!-- Request Leave Section -->
+    <div id="request-leave" style="display: none;">
+        <h2>Request Leave</h2>
+        <p>Enter your details below to request leave:</p>
+        <form id="leaveForm">
+            <input type="text" id="workerid" placeholder="worker id" required/>
+            <input type="text" id="reason" placeholder="Reason for Leave" required />
+            <input type="number" id="num_days" placeholder="Number of Days" required />
+            <button type="button" onclick="submitLeaveRequest()">Submit Leave Request</button>
+        </form>
+        <p id="message"></p>
+        <p id="error-message"></p>
+    </div>
+
+<div id="display-request" style="display: none;">
+    <h2>Pending Request</h2>
+        <table>
+            <tr>
+                <th>Tenant ID</th>
+                <th>Flat ID</th>
+                <th>Description</th>
+                <th>Request Date</th>
+            </tr>
+            {% if requests %}
+                {% for request in requests %}
+                <tr>
+                    <td>{{ request.tenantid }}</td>
+                    <td>{{ request.flatid }}</td>
+                    <td>{{ request.description }}</td>
+                    <td>{{ request.requestdate }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="4">No request details available.</td>
+                </tr>
+            {% endif %}
+        </table>
+    </div>
+</div>
+    <!-- Footer -->
+<footer>
+    <p>&copy; 2024 AAP Apartment. All rights reserved.</p>
+</footer>
+
+<!-- JavaScript for content switching and form submission -->
+<script>
+    function showContent(option) {
+        // Hide all content divs
+        
+        document.getElementById('view-workers').style.display = 'none';
+        document.getElementById('request-leave').style.display = 'none';
+        document.getElementById('display-request').style.display = 'none';
+
+
+
+        // Show selected content div
+        document.getElementById(option).style.display = 'block';
+    }
+
+    function submitLeaveRequest() {
+    // Collect form data
+    const leaveData = {
+        workerid: document.getElementById('workerid').value,
+        reason: document.getElementById('reason').value,
+        num_days: document.getElementById('num_days').value
+    };
+
+    console.log("Submitting leave request:", leaveData);
+
+    // Send data to the Flask backend as JSON
+    fetch('/add_worker', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(leaveData) // Send the form data as JSON
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.message) {
+            document.getElementById('message').innerText = data.message;
+            document.getElementById('leaveForm').reset();
+            document.getElementById('error-message').innerText = '';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('error-message').innerText = 'Error submitting leave request.';
+    });
+}
+
+</script>
+
+</body>
+</html>

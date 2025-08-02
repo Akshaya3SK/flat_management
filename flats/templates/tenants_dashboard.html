@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenants Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 16.66%;
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+            height: 100%;
+            position: fixed;
+            top: 0;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            display: block;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar a:hover {
+            background-color: #555;
+        }
+
+        .content {
+            margin-left: 16.66%;
+            padding: 20px;
+            width: 83.33%;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            background-color: #333;
+            color: white;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            height: 150px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        input[type="number"], button {
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Tenants Dashboard</h2>
+    <a href="#" onclick="showContent('view-tenants')">View Other Tenants</a>
+    <a href="#" onclick="showContent('pay-fee')">Pay Convenience Fee</a>
+    <a href="#" onclick="showContent('raise-request')">Raise Request for Work</a>
+</div>
+
+<div class="content" id="content-area">
+    <h2>Welcome to your Tenant Dashboard</h2>
+    <p>Select an option from the left to see more details.</p>
+</div>
+
+<footer>
+    <p>&copy; 2024 AAP Apartment. All rights reserved.</p>
+</footer>
+
+<script>
+    function showContent(option) {
+        let contentArea = document.getElementById('content-area');
+
+        if (option === 'view-tenants') {
+            contentArea.innerHTML = `
+                <table>
+                    {% if tenants and tenants | length != 0 %}
+                        <tr>
+                            <th>Tenant ID</th>
+                            <th>Name</th>
+                            <th>Contact Info</th>
+                        </tr>
+                        {% for tenant in tenants %}
+                        <tr>
+                            <td>{{ tenant.tenantid }}</td>
+                            <td>{{ tenant.name }}</td>
+                            <td>{{ tenant.contactinfo }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3">There are no tenants added yet.</td>
+                        </tr>
+                    {% endif %}
+                </table>
+            `;
+        } else if (option === 'pay-fee') {
+            contentArea.innerHTML = `
+                <h2>Pay Convenience Fee</h2>
+                <p>Enter the amount below to pay the convenience fee:</p>
+                <input type="number" placeholder="Enter Amount" />
+                <button type="button">Pay Now</button>
+            `;
+        } else if (option === 'raise-request') {
+            contentArea.innerHTML = `
+                <form id="workRequestForm">
+                    <label>
+                        <input type="radio" name="workCategory" value="Electrical Work" required>
+                        Electrical Work
+                    </label><br>
+                    <label>
+                        <input type="radio" name="workCategory" value="Plumbing Work">
+                        Plumbing Work
+                    </label><br>
+                    <label>
+                        <input type="radio" name="workCategory" value="Cleaning Work">
+                        Cleaning Work
+                    </label><br>
+                    <label>
+                        <input type="radio" name="workCategory" value="Maintenance Work">
+                        Maintenance Work
+                    </label><br><br>
+                    
+                    <button type="submit">Submit Request</button>
+                </form>
+            `;
+
+            const workRequestForm = document.getElementById("workRequestForm");
+
+            if (workRequestForm) {
+                workRequestForm.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+
+                    const workCategory = document.querySelector('input[name="workCategory"]:checked')?.value;
+
+                    if (!workCategory) {
+                        alert('Please select a work category.');
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch('/raise_request', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ workCategory }),
+                        });
+
+                        const result = await response.json();
+
+                        if (response.ok) {
+                            alert(result.message);
+                        } else {
+                            alert(result.error);
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('An error occurred while submitting your request.');
+                    }
+                });
+            } else {
+                console.error('workRequestForm not found in DOM.');
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

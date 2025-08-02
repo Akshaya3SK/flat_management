@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAP Apartment - Flats Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        /* Left side: Apartment details */
+        .left-side {
+            width: 30%;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            min-height: 400px;
+        }
+
+        .left-side h2 {
+            color: #333;
+        }
+
+        .left-side p {
+            font-size: 1.2em;
+            color: #555;
+        }
+
+        /* Right side: BHK options in grid */
+        .right-side {
+            width: 65%;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .right-side h3 {
+            color: #333;
+            margin-bottom: 20px;
+            grid-column: span 2;
+        }
+
+        .bhk-option {
+            padding: 15px;
+            background-color: #f4f4f4;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .bhk-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .bhk-option h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .bhk-option p {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .bhk-option .price {
+            font-size: 1.2em;
+            color: #2d87f0;
+            font-weight: bold;
+        }
+
+        .rating {
+            display: flex;
+            gap: 5px;
+        }
+
+        .star {
+            color: #ffcc00;
+            font-size: 1.2em;
+        }
+
+        /* Hidden Details of Selected BHK */
+        .flat-details {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 5px;
+            background-color: #333;
+            color: white;
+            position: relative;
+            width: 100%;
+            margin-top: 20px; /* Adds space between content and footer */
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AAP Apartment - Location & Flats Details</h1>
+    <p>Explore different BHK options available in the same apartment</p>
+</header>
+
+<div class="container">
+    <!-- Left side: Fixed apartment details -->
+    <div class="left-side">
+        <h2>Apartment Location</h2>
+        <p><strong>Address:</strong> Oak Avenue, Green Valley, XYZ City</p>
+        <p><strong>Landmark:</strong> Next to ABC Mall</p>
+        <p><strong>Neighborhood:</strong> Quiet, peaceful, and well-connected</p>
+        <p><strong>Apartment Type:</strong> Multi-BHK Complex</p>
+    </div>
+
+    <!-- Right side: BHK options in grid -->
+    <div class="right-side">
+        <h3>Choose Your BHK Option</h3>
+
+        <!-- 1BHK Option -->
+        <div class="bhk-option" onclick="showDetails('1BHK')">
+            <h4>1BHK Apartment</h4>
+            <p>Cozy and modern apartment on the ground floor with all amenities.</p>
+            <p class="price">₹18,000/month</p>
+            <!-- Rating -->
+            <div class="rating">
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9734;</span>
+            </div>
+        </div>
+
+        <!-- 2BHK Option -->
+        <div class="bhk-option" onclick="showDetails('2BHK')">
+            <h4>2BHK Apartment</h4>
+            <p>Located on the 2nd floor with a beautiful view of the garden.</p>
+            <p class="price">₹25,000/month</p>
+            <!-- Rating -->
+            <div class="rating">
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9734;</span>
+                <span class="star">&#9734;</span>
+            </div>
+        </div>
+
+        <!-- 3BHK Option -->
+        <div class="bhk-option" onclick="showDetails('3BHK')">
+            <h4>3BHK Penthouse</h4>
+            <p>Luxurious penthouse on the top floor with a private terrace.</p>
+            <p class="price">₹40,000/month</p>
+            <!-- Rating -->
+            <div class="rating">
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+            </div>
+        </div>
+
+        <!-- 4BHK Option -->
+        <div class="bhk-option" onclick="showDetails('4BHK')">
+            <h4>4BHK Apartment</h4>
+            <p>Spacious and fully furnished with modern amenities.</p>
+            <p class="price">₹50,000/month</p>
+            <!-- Rating -->
+            <div class="rating">
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9733;</span>
+                <span class="star">&#9734;</span>
+            </div>
+        </div>
+
+        <!-- Hidden Details of Selected BHK -->
+        <div id="flat-details" class="flat-details">
+            <h3>Flat Details</h3>
+            <p id="flat-description"></p>
+            <p id="flat-location"></p>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>&copy; 2024 AAP Apartment. All rights reserved.</p>
+</div>
+
+<script>
+    function showDetails(bhkType) {
+        var description = document.getElementById("flat-description");
+        var location = document.getElementById("flat-location");
+        var flatDetails = document.getElementById("flat-details");
+
+        // Display flat details based on selected BHK type
+        if (bhkType === '1BHK') {
+            description.innerHTML = "Cozy and modern 1BHK apartment with all basic utilities. Ideal for singles or couples.";
+            location.innerHTML = "Located at Oak Avenue, near ABC Mall, in the heart of the city.";
+        } else if (bhkType === '2BHK') {
+            description.innerHTML = "Spacious 2BHK apartment with a beautiful garden view. Suitable for small families.";
+            location.innerHTML = "Located at Oak Avenue, near ABC Mall, overlooking a scenic park.";
+        } else if (bhkType === '3BHK') {
+            description.innerHTML = "Luxurious 3BHK penthouse with a private terrace. Perfect for large families or those seeking extra space.";
+            location.innerHTML = "Located at Oak Avenue, offering stunning views of the city skyline.";
+        } else if (bhkType === '4BHK') {
+            description.innerHTML = "Large 4BHK apartment with premium furnishings and top-tier amenities.";
+            location.innerHTML = "Situated at Oak Avenue with panoramic views of the city and nearby hills.";
+        }
+
+        flatDetails.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
